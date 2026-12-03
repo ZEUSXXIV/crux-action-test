@@ -1,0 +1,1 @@
+ALTER TABLE dbo.Orders ADD flg2 CHAR(1) NULL, CustRef INT NULL;

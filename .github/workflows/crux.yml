@@ -15,3 +15,4 @@ jobs:
       - uses: ZEUSXXIV/crux-action@main
         with:
           migrations: db/migrations
+          readiness-fail-on-new: minor
