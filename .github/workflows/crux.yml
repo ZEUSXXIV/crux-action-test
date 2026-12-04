@@ -16,3 +16,4 @@ jobs:
       - uses: ZEUSXXIV/crux-action@v1
         with:
           migrations: db/migrations
+          readiness-fail-on-new: minor
