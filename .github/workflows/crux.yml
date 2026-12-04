@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: ZEUSXXIV/crux-action@main
+      - uses: ZEUSXXIV/crux-action@seed-and-tests
         with:
           migrations: db/migrations
+          # Crux 0.6.0 before its release, built from main, for the seed data and tests trial.
+          crux: tools/crux-linux-x64.tar.gz
