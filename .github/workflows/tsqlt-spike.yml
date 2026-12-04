@@ -9,7 +9,7 @@ jobs:
       - name: SQL Server and tSQLt
         shell: bash
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail
           pw="Spike-$(openssl rand -hex 8)-a1A"; echo "::add-mask::$pw"
           docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$pw" mcr.microsoft.com/mssql/server:2022-latest > /dev/null
           for i in $(seq 1 90); do docker logs sql 2>&1 | grep -q "ready for client connections" && break; sleep 2; done; sleep 5
