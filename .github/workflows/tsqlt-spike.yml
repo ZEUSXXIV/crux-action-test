@@ -1,0 +1,41 @@
+name: tSQLt spike
+on:
+  push:
+    branches: [tsqlt-spike]
+jobs:
+  spike:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SQL Server and tSQLt
+        shell: bash
+        run: |
+          set -uo pipefail
+          pw="Spike-$(openssl rand -hex 8)-a1A"; echo "::add-mask::$pw"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$pw" mcr.microsoft.com/mssql/server:2022-latest > /dev/null
+          for i in $(seq 1 90); do docker logs sql 2>&1 | grep -q "ready for client connections" && break; sleep 2; done; sleep 5
+          q() { docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$pw" -b "$@"; }
+          curl -fsSL -o t.zip https://tsqlt.org/download/tsqlt/ && sha256sum t.zip && unzip -o -q t.zip -d t && ls -la t
+          for f in t/*.sql; do docker cp "$f" sql:/tmp/; done
+          q -Q "CREATE DATABASE spike;"
+          echo "== PrepareServer"; q -d master -i /tmp/PrepareServer.sql; echo "exit $?"
+          echo "== tSQLt.class"; q -d spike -i /tmp/tSQLt.class.sql > /tmp/install.log 2>&1; echo "exit $?"; tail -5 /tmp/install.log
+          cat > tests.sql <<'SQL'
+          EXEC tSQLt.NewTestClass 'Spike';
+          GO
+          CREATE TABLE dbo.T (Id INT NOT NULL);
+          GO
+          CREATE PROCEDURE Spike.[test passes] AS EXEC tSQLt.AssertEquals 1, 1;
+          GO
+          CREATE PROCEDURE Spike.[test fails] AS EXEC tSQLt.AssertEquals 1, 2, 'one is not two';
+          GO
+          CREATE PROCEDURE Spike.[test fakes a table] AS BEGIN EXEC tSQLt.FakeTable 'dbo.T'; INSERT dbo.T VALUES (1); DECLARE @n INT = (SELECT COUNT(*) FROM dbo.T); EXEC tSQLt.AssertEquals 1, @n; END;
+          GO
+          CREATE USER crux_runner WITHOUT LOGIN; ALTER ROLE db_owner ADD MEMBER crux_runner;
+          SQL
+          docker cp tests.sql sql:/tmp/tests.sql
+          echo "== tests"; q -d spike -i /tmp/tests.sql; echo "exit $?"
+          echo "== RunAll as sa"; q -d spike -Q "EXEC tSQLt.RunAll;"; echo "exit $?"
+          q -d spike -W -Q "SET NOCOUNT ON; SELECT Class, TestCase, Result, LEFT(Msg, 120) AS Msg FROM tSQLt.TestResult;"
+          echo "== RunAll as crux_runner"; q -d spike -Q "EXECUTE AS USER = 'crux_runner'; EXEC tSQLt.RunAll; REVERT;"; echo "exit $?"
+          q -d spike -W -Q "SET NOCOUNT ON; SELECT Class, TestCase, Result, LEFT(Msg, 120) AS Msg FROM tSQLt.TestResult;"
+          echo "== versions"; q -d spike -W -Q "SET NOCOUNT ON; SELECT @@VERSION; SELECT * FROM tSQLt.Info();"
