@@ -14,5 +14,5 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ZEUSXXIV/crux-action/drift@production
         with:
-          production: crux-production.json
+          production: crux-production-drifted.json
           crux: .crux/crux-linux-x64.tar.gz
