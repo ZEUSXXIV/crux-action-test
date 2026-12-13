@@ -1,0 +1,530 @@
+{
+  "format": 1,
+  "crux": "0.9.0",
+  "kind": "SqlServer",
+  "takenAt": "2026-12-13T05:29:02.008593+00:00",
+  "schema": {
+    "server": "(localdb)\\MSSQLLocalDB",
+    "database": "CruxTrialProd",
+    "readAt": "2026-12-13T10:59:01.72941+05:30",
+    "tables": [
+      {
+        "schema": "dbo",
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "Id",
+            "type": "INT",
+            "nullable": false
+          },
+          {
+            "name": "Name",
+            "type": "NVARCHAR(100)",
+            "nullable": false
+          },
+          {
+            "name": "Email",
+            "type": "NVARCHAR(200)",
+            "nullable": false
+          },
+          {
+            "name": "CreatedAt",
+            "type": "DATETIME2(7)",
+            "nullable": false,
+            "default": "(sysutcdatetime())"
+          }
+        ],
+        "created": "2026-12-13T10:58:54.837",
+        "modified": "2026-12-13T10:58:54.947"
+      },
+      {
+        "schema": "dbo",
+        "name": "flyway_schema_history",
+        "columns": [
+          {
+            "name": "installed_rank",
+            "type": "INT",
+            "nullable": false
+          },
+          {
+            "name": "version",
+            "type": "NVARCHAR(50)",
+            "nullable": true
+          },
+          {
+            "name": "description",
+            "type": "NVARCHAR(200)",
+            "nullable": false
+          },
+          {
+            "name": "type",
+            "type": "NVARCHAR(20)",
+            "nullable": false
+          },
+          {
+            "name": "script",
+            "type": "NVARCHAR(1000)",
+            "nullable": false
+          },
+          {
+            "name": "checksum",
+            "type": "INT",
+            "nullable": true
+          },
+          {
+            "name": "installed_by",
+            "type": "NVARCHAR(100)",
+            "nullable": false
+          },
+          {
+            "name": "installed_on",
+            "type": "DATETIME",
+            "nullable": false,
+            "default": "(getdate())"
+          },
+          {
+            "name": "execution_time",
+            "type": "INT",
+            "nullable": false
+          },
+          {
+            "name": "success",
+            "type": "BIT",
+            "nullable": false
+          }
+        ],
+        "created": "2026-12-13T10:58:55.193",
+        "modified": "2026-12-13T10:58:55.193"
+      },
+      {
+        "schema": "dbo",
+        "name": "Orders",
+        "columns": [
+          {
+            "name": "Id",
+            "type": "INT",
+            "nullable": false
+          },
+          {
+            "name": "CustomerId",
+            "type": "INT",
+            "nullable": false
+          },
+          {
+            "name": "Total",
+            "type": "DECIMAL(12,2)",
+            "nullable": false
+          },
+          {
+            "name": "PlacedAt",
+            "type": "DATETIME2(7)",
+            "nullable": false,
+            "default": "(sysutcdatetime())"
+          },
+          {
+            "name": "Discount",
+            "type": "NVARCHAR(10)",
+            "nullable": true
+          }
+        ],
+        "created": "2026-12-13T10:58:54.943",
+        "modified": "2026-12-13T10:58:55.113"
+      }
+    ],
+    "foreignKeys": [
+      {
+        "name": "FK__Orders__Customer__36B12243",
+        "fromSchema": "dbo",
+        "fromTable": "Orders",
+        "columns": "CustomerId",
+        "toSchema": "dbo",
+        "toTable": "Customers",
+        "toColumns": "Id"
+      }
+    ],
+    "journal": "Flyway (dbo.flyway_schema_history)",
+    "journalTable": "dbo.flyway_schema_history",
+    "applied": [
+      {
+        "script": "V1__customers.sql",
+        "version": "1",
+        "appliedOn": "2026-12-13T10:58:55.2",
+        "success": true,
+        "rolledBack": false
+      },
+      {
+        "script": "V2__orders.sql",
+        "version": "2",
+        "appliedOn": "2026-12-13T10:58:55.2",
+        "success": true,
+        "rolledBack": false
+      },
+      {
+        "script": "V3__customer_views.sql",
+        "version": "3",
+        "appliedOn": "2026-12-13T10:58:55.2",
+        "success": true,
+        "rolledBack": false
+      },
+      {
+        "script": "V3_1__order_discount.sql",
+        "version": "3.1",
+        "appliedOn": "2026-12-13T10:58:55.2",
+        "success": true,
+        "rolledBack": false
+      }
+    ],
+    "indexes": [
+      {
+        "schema": "dbo",
+        "table": "Customers",
+        "name": "PK__Customer__3214EC0741DB923E",
+        "shape": {
+          "kind": "primary key",
+          "unique": true,
+          "clustered": true,
+          "columns": [
+            {
+              "name": "Id",
+              "descending": false
+            }
+          ],
+          "include": []
+        }
+      },
+      {
+        "schema": "dbo",
+        "table": "flyway_schema_history",
+        "name": "PK__flyway_s__A1286B1C23E1EDEB",
+        "shape": {
+          "kind": "primary key",
+          "unique": true,
+          "clustered": true,
+          "columns": [
+            {
+              "name": "installed_rank",
+              "descending": false
+            }
+          ],
+          "include": []
+        }
+      },
+      {
+        "schema": "dbo",
+        "table": "Orders",
+        "name": "IX_Orders_CustomerId",
+        "shape": {
+          "kind": "index",
+          "unique": false,
+          "clustered": false,
+          "columns": [
+            {
+              "name": "CustomerId",
+              "descending": false
+            }
+          ],
+          "include": []
+        }
+      },
+      {
+        "schema": "dbo",
+        "table": "Orders",
+        "name": "PK__Orders__3214EC079674AB3D",
+        "shape": {
+          "kind": "primary key",
+          "unique": true,
+          "clustered": true,
+          "columns": [
+            {
+              "name": "Id",
+              "descending": false
+            }
+          ],
+          "include": []
+        }
+      }
+    ],
+    "modules": [
+      {
+        "schema": "dbo",
+        "name": "CustomerContacts",
+        "type": "view",
+        "definition": "CREATE VIEW dbo.CustomerContacts AS\nSELECT Id, Name, Email FROM dbo.Customers;\n",
+        "created": "2026-12-13T10:58:55.013",
+        "modified": "2026-12-13T10:58:55.013"
+      },
+      {
+        "schema": "dbo",
+        "name": "Customers_ByEmail",
+        "type": "procedure",
+        "definition": "CREATE PROCEDURE dbo.Customers_ByEmail @Email NVARCHAR(200) AS\nSELECT Id, Name FROM dbo.Customers WHERE Email = @Email;\n",
+        "created": "2026-12-13T10:58:55.013",
+        "modified": "2026-12-13T10:58:55.013"
+      },
+      {
+        "schema": "dbo",
+        "name": "Orders_ForCustomer",
+        "type": "procedure",
+        "definition": "CREATE PROCEDURE dbo.Orders_ForCustomer @CustomerId INT AS\nSELECT o.Id, o.Total, o.PlacedAt, c.Email\nFROM dbo.Orders o JOIN dbo.Customers c ON c.Id = o.CustomerId\nWHERE o.CustomerId = @CustomerId;\n",
+        "created": "2026-12-13T10:58:55.017",
+        "modified": "2026-12-13T10:58:55.017"
+      }
+    ],
+    "descriptions": {},
+    "utcOffsetMinutes": 330,
+    "sizes": [
+      {
+        "schema": "dbo",
+        "name": "Customers",
+        "rows": 20000,
+        "reservedKb": 1928
+      },
+      {
+        "schema": "dbo",
+        "name": "Orders",
+        "rows": 300000,
+        "reservedKb": 16720
+      },
+      {
+        "schema": "dbo",
+        "name": "flyway_schema_history",
+        "rows": 4,
+        "reservedKb": 72
+      }
+    ],
+    "edition": "Express Edition (64-bit)",
+    "onlineIndexOps": false,
+    "journalHasTimes": true
+  },
+  "usage": {
+    "server": "(localdb)\\MSSQLLocalDB",
+    "database": "CruxTrialProd",
+    "readAt": "2026-12-13T10:59:01.94978+05:30",
+    "statisticsSince": "2026-12-13T10:58:54.623",
+    "queryStore": "READ_WRITE",
+    "queryStoreSince": "2026-12-13T05:28:00+00:00",
+    "autoClose": false,
+    "indexes": [
+      {
+        "schema": "dbo",
+        "table": "Customers",
+        "index": "PK__Customer__3214EC0741DB923E",
+        "clustered": true,
+        "seeks": 300,
+        "scans": 301,
+        "lookups": 0,
+        "updates": 1,
+        "lastRead": "2026-12-13T10:58:56.9",
+        "lastWrite": "2026-12-13T10:58:55.217"
+      },
+      {
+        "schema": "dbo",
+        "table": "Orders",
+        "index": "PK__Orders__3214EC079674AB3D",
+        "clustered": true,
+        "seeks": 0,
+        "scans": 0,
+        "lookups": 600,
+        "updates": 1,
+        "lastRead": "2026-12-13T10:58:56.9",
+        "lastWrite": "2026-12-13T10:58:55.617"
+      },
+      {
+        "schema": "dbo",
+        "table": "Orders",
+        "index": "IX_Orders_CustomerId",
+        "clustered": false,
+        "seeks": 600,
+        "scans": 0,
+        "lookups": 0,
+        "updates": 1,
+        "lastRead": "2026-12-13T10:58:56.9",
+        "lastWrite": "2026-12-13T10:58:55.617"
+      },
+      {
+        "schema": "dbo",
+        "table": "flyway_schema_history",
+        "index": "PK__flyway_s__A1286B1C23E1EDEB",
+        "clustered": true,
+        "seeks": 0,
+        "scans": 1,
+        "lookups": 0,
+        "updates": 1,
+        "lastRead": "2026-12-13T10:59:01.727",
+        "lastWrite": "2026-12-13T10:58:55.2"
+      }
+    ],
+    "queries": [
+      {
+        "queryId": 3,
+        "tables": [
+          "all_objects",
+          "Orders"
+        ],
+        "columns": [
+          "CustomerId",
+          "Discount",
+          "Total"
+        ],
+        "writes": [
+          "Orders"
+        ],
+        "executions": 1,
+        "avgMs": 746.008,
+        "totalMs": 746.008,
+        "cpuMs": 744.466,
+        "lastRun": "2026-12-13T05:28:56.363+00:00",
+        "columnsRead": [],
+        "starTables": []
+      },
+      {
+        "queryId": 2,
+        "tables": [
+          "all_objects",
+          "Customers"
+        ],
+        "columns": [
+          "Email",
+          "Name"
+        ],
+        "writes": [
+          "Customers"
+        ],
+        "executions": 1,
+        "avgMs": 393.511,
+        "totalMs": 393.511,
+        "cpuMs": 193.762,
+        "lastRun": "2026-12-13T05:28:55.607+00:00",
+        "columnsRead": [],
+        "starTables": []
+      },
+      {
+        "queryId": 5,
+        "tables": [
+          "Customers"
+        ],
+        "columns": [
+          "Email",
+          "Id",
+          "Name"
+        ],
+        "writes": [],
+        "executions": 271,
+        "avgMs": 0.86990036900369,
+        "totalMs": 235.743,
+        "cpuMs": 235.703,
+        "lastRun": "2026-12-13T05:28:56.9+00:00",
+        "columnsRead": [
+          "Email",
+          "Id",
+          "Name"
+        ],
+        "starTables": []
+      },
+      {
+        "queryId": 6,
+        "module": "dbo.Orders_ForCustomer",
+        "tables": [
+          "Customers",
+          "Orders"
+        ],
+        "columns": [
+          "CustomerId",
+          "Email",
+          "Id",
+          "PlacedAt",
+          "Total"
+        ],
+        "writes": [],
+        "executions": 300,
+        "avgMs": 0.03767,
+        "totalMs": 11.301,
+        "cpuMs": 11.274,
+        "lastRun": "2026-12-13T05:28:56.9+00:00",
+        "columnsRead": [
+          "CustomerId",
+          "Email",
+          "Id",
+          "PlacedAt",
+          "Total"
+        ],
+        "starTables": []
+      },
+      {
+        "queryId": 4,
+        "tables": [
+          "Orders"
+        ],
+        "columns": [
+          "CustomerId",
+          "Discount",
+          "Id",
+          "Total"
+        ],
+        "writes": [],
+        "executions": 271,
+        "avgMs": 0.038826568265682655,
+        "totalMs": 10.522,
+        "cpuMs": 10.497,
+        "lastRun": "2026-12-13T05:28:56.9+00:00",
+        "columnsRead": [
+          "CustomerId",
+          "Discount",
+          "Id",
+          "Total"
+        ],
+        "starTables": []
+      }
+    ],
+    "daily": [],
+    "missing": [],
+    "growth": {},
+    "tableHours": {
+      "dbo.Orders": {
+        "hours": [
+          {
+            "day": "Sunday",
+            "hour": 10,
+            "executions": 572,
+            "totalMs": 767.831
+          }
+        ],
+        "days": 0
+      },
+      "dbo.Customers": {
+        "hours": [
+          {
+            "day": "Sunday",
+            "hour": 10,
+            "executions": 572,
+            "totalMs": 640.555
+          }
+        ],
+        "days": 0
+      }
+    },
+    "keepsHours": true,
+    "columnsSeen": {}
+  },
+  "rowVersions": false,
+  "sizes": [
+    {
+      "schema": "dbo",
+      "name": "Customers",
+      "rows": 20000,
+      "reservedKb": 1928
+    },
+    {
+      "schema": "dbo",
+      "name": "Orders",
+      "rows": 300000,
+      "reservedKb": 16720
+    },
+    {
+      "schema": "dbo",
+      "name": "flyway_schema_history",
+      "rows": 4,
+      "reservedKb": 72
+    }
+  ]
+}

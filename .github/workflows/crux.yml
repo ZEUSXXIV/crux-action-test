@@ -4,15 +4,12 @@ on: pull_request
 permissions:
   contents: read
   pull-requests: write
-  checks: write
 
 jobs:
-  migrations:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: ZEUSXXIV/crux-action@v1
-        with:
-          migrations: db/migrations
+  crux:
+    uses: ZEUSXXIV/crux-action/.github/workflows/check.yml@production
+    with:
+      migrations: db/migrations
+      # Trial only: the branch of the action, and a Crux built from the ci-production branch.
+      action-ref: production
+      crux: .crux/crux-linux-x64.tar.gz

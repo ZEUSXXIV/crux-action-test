@@ -1,0 +1,18 @@
+name: Crux drift
+on:
+  push:
+    branches: [ci-production-trial]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ZEUSXXIV/crux-action/drift@production
+        with:
+          production: crux-production.json
+          crux: .crux/crux-linux-x64.tar.gz
