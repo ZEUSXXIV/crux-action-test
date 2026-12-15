@@ -14,22 +14,25 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
       - name: Setup's window, then Open Crux
         shell: pwsh
         run: |
           $setup = "$env:RUNNER_TEMP\CruxSetup.exe"
           Invoke-WebRequest $env:NEW -OutFile $setup
           "signature: " + (Get-AuthenticodeSignature $setup).Status
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
           Start-Process $setup
           Start-Sleep 12
           ./trial/picture.ps1 1-setup
-          node trial/setup.mjs open
-          if ($LASTEXITCODE) { ./trial/picture.ps1 failed; exit 1 }
-          Start-Sleep 20
-          ./trial/picture.ps1 2-crux
+          ./trial/click.ps1 820 576
+          Start-Sleep 3
+          "Install does nothing before the terms are accepted: " + (-not (Test-Path "$env:LOCALAPPDATA\Programs\Crux\Crux.exe"))
+          ./trial/click.ps1 836 496
+          ./trial/picture.ps1 2-accepted
+          ./trial/click.ps1 820 576
+          try { ./trial/installed.ps1 } finally { ./trial/picture.ps1 3-after-install }
+          ./trial/click.ps1 815 576
+          Start-Sleep 15
+          ./trial/picture.ps1 4-crux
           Get-Process Crux* | Select-Object Name, Path, MainWindowTitle | Format-List
           Get-ChildItem "$env:LOCALAPPDATA\Programs\Crux" -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", ([Environment]::GetFolderPath('Desktop')) -Filter Crux* | ForEach-Object FullName
@@ -82,8 +85,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
       - name: 0.15.0, then 0.16.0 over it
         shell: pwsh
         run: |
@@ -108,11 +109,10 @@ jobs:
         run: |
           Get-Process Crux -ErrorAction SilentlyContinue | Stop-Process -Force
           Start-Sleep 2
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
           Start-Process "$env:RUNNER_TEMP\CruxSetup-0.16.0.exe"
           Start-Sleep 8
-          node trial/setup.mjs
-          ./trial/picture.ps1 4-setup-again
+          ./trial/click.ps1 812 576
+          try { ./trial/installed.ps1 } finally { ./trial/picture.ps1 4-setup-again }
           ./trial/terminals.ps1
       - uses: actions/upload-artifact@v4
         if: always()
