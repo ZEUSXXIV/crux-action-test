@@ -34,11 +34,11 @@ jobs:
           while (-not (Test-Path $out) -or -not (Get-Content $out)) { Start-Sleep -Milliseconds 300; if ($t.Elapsed.TotalSeconds -gt 90) { throw 'Crux did not start' } }
           $url = ((Get-Content $out -First 1) -replace '^CRUX_ADDRESS ','')
           "first start: $([int]$t.Elapsed.TotalSeconds) s at $url"
-          $db = Invoke-RestMethod "$url/api/databases" -Method Post -Headers @{ Origin = $url } -ContentType 'application/json' -Body (@{ path = "$env:GITHUB_WORKSPACE"; migrations = 'src/Clinic.Database/Scripts' } | ConvertTo-Json)
+          $db = Invoke-RestMethod "$url/api/databases" -Method Post -Headers @{ Origin = $url; 'X-Crux' = '1' } -ContentType 'application/json' -Body (@{ path = "$env:GITHUB_WORKSPACE"; migrations = 'src/Clinic.Database/Scripts' } | ConvertTo-Json)
           $db | ConvertTo-Json -Depth 5
           foreach ($body in @(@{ databaseId = $db.id; message = '/explain Patients' }, @{ databaseId = $db.id; message = '/explain Patients'; provider = 'anthropic'; model = 'claude-opus-5-5' })) {
             "--- " + ($body | ConvertTo-Json -Compress)
-            $r = Invoke-WebRequest "$url/api/chat" -Method Post -Headers @{ Origin = $url } -ContentType 'application/json' -Body ($body | ConvertTo-Json)
+            $r = Invoke-WebRequest "$url/api/chat" -Method Post -Headers @{ Origin = $url; 'X-Crux' = '1' } -ContentType 'application/json' -Body ($body | ConvertTo-Json)
             $text = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content }
             $text.Substring(0, [Math]::Min(1500, $text.Length))
           }
