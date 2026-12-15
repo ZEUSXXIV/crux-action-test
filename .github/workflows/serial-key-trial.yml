@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: ZEUSXXIV/crux-action@license-key
+      - uses: ZEUSXXIV/crux-action@v1
         with:
           migrations: db/migrations
           comment: false
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: ZEUSXXIV/crux-action@license-key
+      - uses: ZEUSXXIV/crux-action@v1
         with:
           migrations: db/migrations
           comment: false
@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: ZEUSXXIV/crux-action@license-key
+      - uses: ZEUSXXIV/crux-action@v1
         with:
           migrations: db/migrations
           comment: false
@@ -59,17 +59,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - uses: ZEUSXXIV/crux-action/drift@license-key
+      - uses: ZEUSXXIV/crux-action/drift@v1
         with:
           migrations: db/migrations
           issue: false
           license: ${{ secrets.CRUX_LICENSE }}
   reusable:
     name: Reusable workflow
-    uses: ZEUSXXIV/crux-action/.github/workflows/check.yml@license-key
+    uses: ZEUSXXIV/crux-action/.github/workflows/check.yml@v1
     with:
       migrations: db/migrations
-      action-ref: license-key
       comment: false
     secrets:
       CRUX_LICENSE: ${{ secrets.CRUX_LICENSE }}
