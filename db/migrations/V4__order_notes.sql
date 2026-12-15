@@ -1,0 +1,1 @@
+ALTER TABLE dbo.Orders ADD Notes NVARCHAR(400) NULL;

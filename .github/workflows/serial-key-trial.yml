@@ -1,0 +1,75 @@
+# A trial of passing Crux's serial key, from crux-action's license-key branch. Not to be merged.
+# The "January" jobs bring forward the date keys are needed from: without a key they must fail, with a good one pass.
+name: Serial key trial
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  issues: write
+jobs:
+  today:
+    name: Today, license input
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ZEUSXXIV/crux-action@license-key
+        with:
+          migrations: db/migrations
+          comment: false
+          separate-checks: false
+          sandbox: false
+          license: ${{ secrets.CRUX_LICENSE }}
+  january-input:
+    name: January, license input
+    runs-on: ubuntu-latest
+    env:
+      CRUX_LICENSE_ENFORCE_FROM: 2026-12-01
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ZEUSXXIV/crux-action@license-key
+        with:
+          migrations: db/migrations
+          comment: false
+          separate-checks: false
+          sandbox: false
+          license: ${{ secrets.CRUX_LICENSE }}
+  january-env:
+    name: January, CRUX_LICENSE in env
+    runs-on: ubuntu-latest
+    env:
+      CRUX_LICENSE_ENFORCE_FROM: 2026-12-01
+      CRUX_LICENSE: ${{ secrets.CRUX_LICENSE }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ZEUSXXIV/crux-action@license-key
+        with:
+          migrations: db/migrations
+          comment: false
+          separate-checks: false
+          sandbox: false
+  january-drift:
+    name: January, drift check
+    runs-on: ubuntu-latest
+    env:
+      CRUX_LICENSE_ENFORCE_FROM: 2026-12-01
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ZEUSXXIV/crux-action/drift@license-key
+        with:
+          migrations: db/migrations
+          issue: false
+          license: ${{ secrets.CRUX_LICENSE }}
+  reusable:
+    name: Reusable workflow
+    uses: ZEUSXXIV/crux-action/.github/workflows/check.yml@license-key
+    with:
+      migrations: db/migrations
+      action-ref: license-key
+      comment: false
+    secrets:
+      CRUX_LICENSE: ${{ secrets.CRUX_LICENSE }}
