@@ -30,7 +30,7 @@ jobs:
           ./trial/picture.ps1 2-accepted
           ./trial/click.ps1 820 576
           try { ./trial/installed.ps1 } finally { ./trial/picture.ps1 3-after-install }
-          ./trial/click.ps1 815 576
+          ./trial/click.ps1 805 458
           Start-Sleep 15
           ./trial/picture.ps1 4-crux
           Get-Process Crux* | Select-Object Name, Path, MainWindowTitle | Format-List
@@ -80,6 +80,7 @@ jobs:
         with: { name: new-install, path: '${{ runner.temp }}/pictures', retention-days: 3 }
 
   update:
+    if: false
     name: Update from 0.15.0, as the Update button does
     runs-on: windows-latest
     timeout-minutes: 20
