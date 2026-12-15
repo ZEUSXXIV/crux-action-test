@@ -1,61 +1,119 @@
-# Trial only: what a new Windows computer sees after following Crux's website.
+# Trial only: Crux 0.16.0's real installer on a new Windows computer.
 name: Clean Windows
 on: pull_request
 permissions:
   contents: read
+env:
+  NEW: https://github.com/ZEUSXXIV/crux-downloads/releases/download/v0.16.0/CruxSetup-0.16.0-win-x64.exe
+  OLD: https://github.com/ZEUSXXIV/crux-downloads/releases/download/v0.15.0/CruxSetup-0.15.0-win-x64.exe
 jobs:
-  install:
+  new:
+    name: New install, through Setup's window
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Download from the website's link and install
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Setup's window, then Open Crux
         shell: pwsh
         run: |
           $setup = "$env:RUNNER_TEMP\CruxSetup.exe"
-          Invoke-WebRequest https://github.com/ZEUSXXIV/crux-downloads/releases/latest/download/CruxSetup.exe -OutFile $setup
-          $t = Measure-Command { $script:p = Start-Process $setup -ArgumentList '--quiet' -PassThru -Wait }
-          "Setup exit code $($p.ExitCode) in $([int]$t.TotalSeconds) s"
+          Invoke-WebRequest $env:NEW -OutFile $setup
           "signature: " + (Get-AuthenticodeSignature $setup).Status
-          Get-ChildItem "$env:LOCALAPPDATA\Programs\Crux"
-          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter Crux*
-          "git: " + (Get-Command git -ErrorAction SilentlyContinue).Source
-          "crux in a terminal: " + [bool](Get-Command crux -ErrorAction SilentlyContinue)
-          "LocalDB: " + (Get-Command sqllocaldb -ErrorAction SilentlyContinue).Source
-      - name: Open it, add this repository, ask for a report
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          Start-Process $setup
+          Start-Sleep 12
+          ./trial/picture.ps1 1-setup
+          node trial/setup.mjs open
+          if ($LASTEXITCODE) { ./trial/picture.ps1 failed; exit 1 }
+          Start-Sleep 20
+          ./trial/picture.ps1 2-crux
+          Get-Process Crux* | Select-Object Name, Path, MainWindowTitle | Format-List
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Crux" -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", ([Environment]::GetFolderPath('Desktop')) -Filter Crux* | ForEach-Object FullName
+      - name: The crux command
+        if: success() || failure()
+        shell: pwsh
+        run: ./trial/terminals.ps1
+      - name: A command in this repository
+        if: success() || failure()
         shell: pwsh
         run: |
-          $crux = "$env:LOCALAPPDATA\Programs\Crux\Crux.exe"
+          $env:PATH += ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
+          crux license; "exit $LASTEXITCODE"
+          crux check --base HEAD~1 --migrations src/Clinic.Database/Scripts; "exit $LASTEXITCODE"
+      - name: Add the repository and ask for a report, with no model
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          Get-Process Crux -ErrorAction SilentlyContinue | Stop-Process -Force
           $out = "$env:RUNNER_TEMP\address.txt"
           $t = [Diagnostics.Stopwatch]::StartNew()
-          Start-Process $crux -ArgumentList 'embed','--parent',"$PID" -RedirectStandardOutput $out
+          Start-Process "$env:LOCALAPPDATA\Programs\Crux\Crux.exe" -ArgumentList 'embed','--parent',"$PID" -RedirectStandardOutput $out
           while (-not (Test-Path $out) -or -not (Get-Content $out)) { Start-Sleep -Milliseconds 300; if ($t.Elapsed.TotalSeconds -gt 90) { throw 'Crux did not start' } }
           $url = ((Get-Content $out -First 1) -replace '^CRUX_ADDRESS ','')
-          "first start: $([int]$t.Elapsed.TotalSeconds) s at $url"
-          $db = Invoke-RestMethod "$url/api/databases" -Method Post -Headers @{ Origin = $url; 'X-Crux' = '1' } -ContentType 'application/json' -Body (@{ path = "$env:GITHUB_WORKSPACE"; migrations = 'src/Clinic.Database/Scripts' } | ConvertTo-Json)
+          "started in $([int]$t.Elapsed.TotalSeconds) s"
+          $send = @{ Method = 'Post'; ContentType = 'application/json'; Headers = @{ Origin = $url; 'X-Crux' = '1' } }
+          $db = Invoke-RestMethod "$url/api/databases" @send -Body (@{ path = "$env:GITHUB_WORKSPACE" } | ConvertTo-Json)
           $db | ConvertTo-Json -Depth 5
-          foreach ($body in @(@{ databaseId = $db.id; message = '/explain Patients' }, @{ databaseId = $db.id; message = '/explain Patients'; provider = 'anthropic'; model = 'claude-opus-5-5' })) {
-            "--- " + ($body | ConvertTo-Json -Compress)
-            $r = Invoke-WebRequest "$url/api/chat" -Method Post -Headers @{ Origin = $url; 'X-Crux' = '1' } -ContentType 'application/json' -Body ($body | ConvertTo-Json)
-            $text = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content }
-            $text.Substring(0, [Math]::Min(1500, $text.Length))
-          }
-      - name: The app's window
+          $r = Invoke-WebRequest "$url/api/chat" @send -Body (@{ databaseId = $db.id; message = '/explain Patients' } | ConvertTo-Json)
+          $text = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content }
+          $text.Substring(0, [Math]::Min(2500, $text.Length))
+      - name: Remove it
+        if: success() || failure()
         shell: pwsh
         run: |
-          Start-Process "$env:LOCALAPPDATA\Programs\Crux\Crux.exe"
-          Start-Sleep 15
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $i = New-Object Drawing.Bitmap $b.Width, $b.Height
-          [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
-          $i.Save("$env:RUNNER_TEMP\window.png")
-          Get-Process Crux* | Select-Object Name, MainWindowTitle
+          Get-Process Crux -ErrorAction SilentlyContinue | Stop-Process -Force
+          $u = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Crux*
+          $u | Select-Object DisplayName, DisplayVersion, UninstallString, QuietUninstallString | Format-List
+          cmd /c $u.QuietUninstallString
+          Start-Sleep 10
+          "folder left: " + (Test-Path "$env:LOCALAPPDATA\Programs\Crux\Crux.exe")
+          "user PATH: " + [Environment]::GetEnvironmentVariable('PATH', 'User')
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: window
-          path: ${{ runner.temp }}/window.png
-          retention-days: 3
+        with: { name: new-install, path: '${{ runner.temp }}/pictures', retention-days: 3 }
+
+  update:
+    name: Update from 0.15.0, as the Update button does
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 0.15.0, then 0.16.0 over it
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:OLD -OutFile "$env:RUNNER_TEMP\CruxSetup-0.15.0.exe"
+          Invoke-WebRequest $env:NEW -OutFile "$env:RUNNER_TEMP\CruxSetup-0.16.0.exe"
+          $crux = "$env:LOCALAPPDATA\Programs\Crux\Crux.exe"
+          $p = Start-Process "$env:RUNNER_TEMP\CruxSetup-0.15.0.exe" -ArgumentList '--quiet' -PassThru -Wait
+          "0.15.0: exit $($p.ExitCode), version $((Get-Item $crux).VersionInfo.ProductVersion)"
+          New-Item -ItemType Directory -Force "$HOME\.crux" | Out-Null; 'kept' | Set-Content "$HOME\.crux\trial-marker.txt"
+          Start-Process $crux; Start-Sleep 12
+          $p = Start-Process "$env:RUNNER_TEMP\CruxSetup-0.16.0.exe" -ArgumentList '--install','--quiet','--relaunch' -PassThru
+          if (-not $p.WaitForExit(120000)) { throw 'The update did not finish' }
+          Start-Sleep 12
+          "0.16.0: exit $($p.ExitCode), version $((Get-Item $crux).VersionInfo.ProductVersion)"
+          Get-Process Crux* | Select-Object Name, MainWindowTitle | Format-List
+          ./trial/picture.ps1 3-after-update
+          "data kept: " + (Get-Content "$HOME\.crux\trial-marker.txt")
+          "After an update from the title bar the terminal is left alone:"
+          ./trial/terminals.ps1
+      - name: Setup again, to add the command
+        shell: pwsh
+        run: |
+          Get-Process Crux -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          Start-Process "$env:RUNNER_TEMP\CruxSetup-0.16.0.exe"
+          Start-Sleep 8
+          node trial/setup.mjs
+          ./trial/picture.ps1 4-setup-again
+          ./trial/terminals.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: update, path: '${{ runner.temp }}/pictures', retention-days: 3 }
