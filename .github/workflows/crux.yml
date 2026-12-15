@@ -15,4 +15,5 @@ jobs:
           fetch-depth: 0 # the check reads both sides from git
       - uses: ZEUSXXIV/crux-action@v1
         with:
+          migrations: src/Clinic.Database/Scripts
           license: ${{ secrets.CRUX_LICENSE }} # needed from 1 January 2027
