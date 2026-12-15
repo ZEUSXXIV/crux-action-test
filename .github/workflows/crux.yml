@@ -1,3 +1,4 @@
+# Trial only: the action's compare option, from crux-action's main before it is released.
 name: Crux
 on: pull_request
 
@@ -13,6 +14,32 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: ZEUSXXIV/crux-action@v1
+      - uses: ZEUSXXIV/crux-action@e2f359eb49b25ffe7d4d032e14678e050f2d1861
         with:
           migrations: db/migrations
+          version: 0.16.0
+  compare-off:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ZEUSXXIV/crux-action@e2f359eb49b25ffe7d4d032e14678e050f2d1861
+        with:
+          migrations: db/migrations
+          version: 0.16.0
+          compare: 'off'
+          comment: 'false'
+          separate-checks: 'false'
+  older-crux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ZEUSXXIV/crux-action@e2f359eb49b25ffe7d4d032e14678e050f2d1861
+        with:
+          migrations: db/migrations
+          version: 0.15.0
+          comment: 'false'
+          separate-checks: 'false'
