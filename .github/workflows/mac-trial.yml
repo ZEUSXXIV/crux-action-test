@@ -1,0 +1,32 @@
+# Trial: does Crux's published command line work on a Mac? Linux runs the same steps, to compare with.
+name: Mac trial
+on:
+  push:
+    branches: [mac-trial]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, build: osx-arm64 }
+          - { runner: macos-15-intel, build: osx-x64 }
+          - { runner: ubuntu-latest, build: linux-x64 }
+    name: ${{ matrix.build }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: sh mac/try.sh ${{ matrix.build }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.build }}
+          path: out
